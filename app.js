@@ -54,24 +54,47 @@ async function initMedicalScene() {
     const rim = new THREE.PointLight(0x58d9ef, 22, 12);
     rim.position.set(-3, -1, 3); scene.add(rim);
 
+    // Build the medical plus as one continuous beveled 3D solid.
+    // The previous two-box construction made the arms read as separate blocks.
+    const crossShape = new THREE.Shape();
+    crossShape.moveTo(-0.38, 1.28);
+    crossShape.lineTo(0.38, 1.28);
+    crossShape.lineTo(0.38, 0.38);
+    crossShape.lineTo(1.28, 0.38);
+    crossShape.lineTo(1.28, -0.38);
+    crossShape.lineTo(0.38, -0.38);
+    crossShape.lineTo(0.38, -1.28);
+    crossShape.lineTo(-0.38, -1.28);
+    crossShape.lineTo(-0.38, -0.38);
+    crossShape.lineTo(-1.28, -0.38);
+    crossShape.lineTo(-1.28, 0.38);
+    crossShape.lineTo(-0.38, 0.38);
+    crossShape.closePath();
+
+    const crossGeometry = new THREE.ExtrudeGeometry(crossShape, {
+      depth: 0.42,
+      steps: 1,
+      bevelEnabled: true,
+      bevelSegments: 5,
+      bevelSize: 0.075,
+      bevelThickness: 0.075,
+      curveSegments: 12
+    });
+    crossGeometry.center();
+
     const emblem = new THREE.Group();
-    const material = new THREE.MeshPhysicalMaterial({
-      color: 0xf5fdff, metalness: 0.28, roughness: 0.2,
-      clearcoat: 1, clearcoatRoughness: 0.12
+    const crossMaterial = new THREE.MeshPhysicalMaterial({
+      color: 0x1689c8,
+      metalness: 0.24,
+      roughness: 0.24,
+      clearcoat: 1,
+      clearcoatRoughness: 0.16
     });
-    const blueMaterial = new THREE.MeshPhysicalMaterial({
-      color: 0x1689c8, metalness: 0.35, roughness: 0.22,
-      clearcoat: 1, clearcoatRoughness: 0.1
-    });
-    const vertical = new THREE.Mesh(new THREE.BoxGeometry(0.72, 2.55, 0.48), material);
-    const horizontal = new THREE.Mesh(new THREE.BoxGeometry(2.55, 0.72, 0.48), blueMaterial);
-    emblem.add(vertical, horizontal);
-    const bevelOrb = new THREE.Mesh(new THREE.SphereGeometry(0.25, 40, 40), new THREE.MeshPhysicalMaterial({
-      color: 0x8cecf3, metalness: 0.2, roughness: 0.12, emissive: 0x125c78, emissiveIntensity: 0.25
-    }));
-    bevelOrb.position.set(0.9, 1.25, 0.18);
-    emblem.add(bevelOrb);
-    emblem.rotation.set(-0.12, -0.42, -0.12);
+    const cross = new THREE.Mesh(crossGeometry, crossMaterial);
+    cross.castShadow = true;
+    cross.receiveShadow = true;
+    emblem.add(cross);
+    emblem.rotation.set(-0.16, -0.34, -0.08);
     scene.add(emblem);
 
     const ringMaterial = new THREE.MeshBasicMaterial({ color: 0x5ebed7, transparent: true, opacity: 0.45 });
